@@ -1,0 +1,35 @@
+data_root: dataset/us_presidential/current
+model_config: configs/model.yaml
+news_aggregation: article_mean   # article_mean: 기사 1건씩 인코딩 후 산술평균 / daily_document: 하루치 기사를 한 문서로 인코딩
+max_articles_per_day: 8          # 하루에 사용할 기사 수. 무작위 순서로 검사해 N건이 통과하면 즉시 종료
+dday_filter:
+  enabled: true                  # 선거 당일 기사 전체를 공란으로 처리
+news_filter:
+  enabled: true                  # false면 요약이 있는 기사 전체가 추첨 대상
+  threshold: 0.3637              # 제목+요약과 프롬프트의 코사인 유사도가 이 값 이상이면 통과 (-1~1)
+  prompt: |-                     # Qwen에 한 번 입력할 검색 프롬프트 전문 (줄바꿈 유지)
+    Instruct: Given a topic of interest to U.S. voters, retrieve television news reports that provide concrete evidence about that topic.
+    Query:U.S. presidential elections and national politics: campaigns, polling, decisions by the White House, Congress or Supreme Court, and debates over jobs, inflation, civil rights, public safety or overseas commitments that affect people in the United States.
+train_scenarios: [1984, 1988, 1992, 1996, 2000, 2004, 2008, 2012]  # "1984, 1988" 문자열도 가능
+validation_scenarios: [1980]
+batch_size: 1                    # 동시에 처리하는 독립 선거 수. 선거 안의 날짜 순서는 유지
+epochs: 10
+learning_rate: 0.0003
+seed: 42                         # 모델 초기화, 선거 순서, 날짜별 기사 표본의 기준
+device: auto                     # CUDA 사용 가능 시 cuda, 그 외 cpu
+checkpoint: runs/article_mean_4B/best.pt   # 검증 손실이 가장 낮은 에포크의 DT
+
+previous_outcomes_pct:           # 이전 선거의 outcome.csv가 없는 경우에만 사용
+  1976: [50.1, 48.0]             # 민주·공화 전국 득표율(%), US Census Statistical Abstract
+
+filter:
+  poll_correction_prob: 0.2      # 학습 중 조사일별로 당일 조사 전체를 보정에 사용할 확률 (0~1). NLL은 항상 계산
+  poll_moe95_pp: 3.0             # 가정한 공통 95% 최대 표본오차(±%p), CSV의 실측값이 아님
+  boundary_other_pct: 0.5        # 양당 합계가 100%인 조사에 배정할 기타 몫(%), D:R 비 보존
+  prior_std_z: [0.15, 0.50]      # 두 ALR 축의 성분 표준편차이자 초기 성분 중심 배치 반경
+  prior_weight: 1.0               # 하루 평균 prior 복원 NLL의 학습 가중치. 원본 LTI 기본 계수 1, 0이면 끔
+  news_weight: 0.01               # 당일 뉴스 임베딩 복원 손실(1 − 코사인 유사도)의 가중치. 0이면 끔
+  poll_weight: 0.5               # 선거 한 회의 평균 조사 NLL에 적용
+  outcome_weight: 1.0            # 선거일 실제 득표율 NLL에 적용
+  detach_mode: fixed_steps       # fixed_steps, after_poll, hybrid 중 하나
+  unroll_length: 30              # 고정 구간 길이 또는 hybrid의 최대 길이(일)

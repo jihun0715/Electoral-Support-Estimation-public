@@ -1,0 +1,8 @@
+data_root: dataset/us_presidential/current
+synthetic_news: dataset/synthetic/news.jsonl
+checkpoint: runs/article_mean_4B/best.pt
+output_dir: runs/ablation            # 선거 연도별 daily.csv, results.json, sensitivity.png
+test_scenarios: [2016]
+seed: 42
+device: auto
+prompt_based_filter: null           # null은 체크포인트 설정 유지, true/false는 이번 실행에만 적용

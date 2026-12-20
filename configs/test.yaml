@@ -1,0 +1,9 @@
+data_root: dataset/us_presidential/current
+test_scenarios: [2016]            # "2012, 2016" 문자열 또는 YAML 목록
+poll_blackout_days: 7             # 선거일을 포함해 마지막 N일간 여론조사 제외 (0이면 모두 사용)
+batch_size: 1                    # 동시에 추론하는 선거 수
+seed: 42                         # 테스트 날짜별 기사 표본 재현. 기사 수 상한은 체크포인트에서 복원
+device: auto
+checkpoint: runs/article_mean_4B/best.pt  # 모델·표본오차·prior 설정을 학습 체크포인트에서 복원
+predictions_csv: runs/article_mean_4B/test_predictions.csv  # 당일 조사 보정까지 적용한 지지율(%)·표준편차(%p)
+video_days_per_second: 8          # 분포·추세 영상 1초에 표시할 날짜 수. 0이면 CSV만 저장

@@ -1,0 +1,13 @@
+.git
+.venv
+.DS_Store
+**/__pycache__
+.env
+*.pt
+*.pth
+runs/
+vandy.csv
+dataset/*
+!dataset/synthetic/
+dataset/synthetic/*
+!dataset/synthetic/news.jsonl

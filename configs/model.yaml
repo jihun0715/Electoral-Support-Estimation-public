@@ -1,0 +1,17 @@
+observation:                              # 하루치 뉴스와 경제지표로 만드는 DT 관측 한 개
+  encoder_name: Qwen/Qwen3-Embedding-4B # Qwen/Qwen3-Embedding-0.6B, Qwen/Qwen3-Embedding-4B
+  embedding_dim: 64                       # 기사 임베딩 차원 (0.6B는 32~1024, 4B는 32~2560)
+  max_length: 8192                        # Qwen 입력 하나의 토큰 상한 (article_mean은 기사별, daily_document는 하루 전체)
+  include_claims: false                   # true면 기본 경제지표 4개 뒤에 실업수당 청구 추세를 추가
+
+model:                     # DT 네트워크 설정은 공식 LTI 실험을 따른다. 관측 차원은 위 설정에서 계산한다.
+  state_dim: 2             # 공화(R) 기준 로그비율 [log(D/R), log(O/R)]. O는 양당 이외의 몫
+  num_components: 4        # 한 상태의 분포를 표현하는 가우시안 혼합 성분 수
+  prior_param_dim: null    # 사전분포를 벡터로 입력할 때의 벡터 길이. null이면 가우시안 혼합분포(GMM)를 직접 입력한다.
+  d_model: 64              # Transformer 내부에서 토큰 하나를 표현하는 차원. nhead의 배수여야 한다.
+  nhead: 8                 # 각 어텐션 층의 헤드 수. 현재 설정에서는 헤드당 8차원이다.
+  num_layers: 6            # 순서대로 쌓는 Transformer 디코더 층 수
+  dim_feedforward: 2048    # 각 디코더 층 내부 피드포워드 신경망의 은닉 차원
+  hidden_dim: 32           # 입력 임베딩과 가우시안 성분 복원에 쓰는 MLP의 은닉 차원
+  activation: gelu         # 디코더 피드포워드 층의 활성화 함수 (gelu 또는 relu)
+  dropout: 0.0             # 학습 중 디코더에 적용하는 드롭아웃 확률. 0.0이면 비활성화한다.
